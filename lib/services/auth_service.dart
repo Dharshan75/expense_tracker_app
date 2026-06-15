@@ -10,7 +10,7 @@ class AuthService {
       ) async {
 
     final response = await http.post(
-      Uri.parse('http://localhost:8080/api/users/register'),
+      Uri.parse('http://10.0.2.2:8080/api/users/register'),
       headers: {
         'Content-Type': 'application/json',
       },
@@ -32,7 +32,7 @@ class AuthService {
       ) async {
 
     final response = await http.post(
-      Uri.parse('http://localhost:8080/api/users/login'),
+      Uri.parse('http://10.0.2.2:8080/api/users/login'),
       headers: {
         'Content-Type': 'application/json',
       },

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/auth/login_screen.dart';
+import 'utils/theme.dart';
 
 void main() {
   runApp(const ExpenseTrackerApp());
@@ -13,11 +14,9 @@ class ExpenseTrackerApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'UXIFY',
-      theme: ThemeData(
-        colorSchemeSeed: Colors.deepPurple,
-        useMaterial3: true,
-      ),
+
       home: const LoginScreen(),
+      theme: AppTheme.lightTheme,
     );
   }
 }

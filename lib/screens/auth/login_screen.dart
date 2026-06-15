@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import 'register_screen.dart';
 import '../dashboard/dashboard_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -74,7 +75,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   if (token != null) {
 
-                    print("JWT Token: $token");
+                    final prefs = await SharedPreferences.getInstance();
+
+                    await prefs.setString("token", token);
+
+                    print("JWT Token Saved");
 
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
