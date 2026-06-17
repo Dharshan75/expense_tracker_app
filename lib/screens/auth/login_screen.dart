@@ -26,11 +26,19 @@ class _LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(
         title: const Text("UXIFY"),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+
+              constraints: BoxConstraints(
+                minHeight:
+                MediaQuery.of(context).size.height - 100,
+              ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
 
             const Text(
               "Welcome Back",
@@ -120,7 +128,10 @@ class _LoginScreenState extends State<LoginScreen> {
               child: const Text("Create Account"),
             ),
           ],
+            ),
+          ),
         ),
+      ),
       ),
     );
   }

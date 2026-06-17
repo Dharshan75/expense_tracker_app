@@ -8,6 +8,8 @@ import '../../widgets/summary_card.dart';
 import '../../services/expense_service.dart';
 import '../../models/expense.dart';
 import '../budget/budget_screen.dart';
+import '../../services/report_service.dart';
+import '../recurring/recurring_screen.dart';
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -21,7 +23,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   double dailyExpense = 0;
 
   final ExpenseService expenseService = ExpenseService();
-
+  final ReportService reportService = ReportService();
   List<Expense> recentExpenses = [];
 
   @override
@@ -50,6 +52,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     });
   }
+  String getGreeting() {
+
+    final hour = DateTime.now().hour;
+
+    if (hour < 12) {
+      return "Good Morning 👋";
+    }
+
+    if (hour < 17) {
+      return "Good Afternoon 👋";
+    }
+
+    return "Good Evening 👋";
+
+  }
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = [
@@ -64,12 +81,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
             children: [
 
-              const Text(
-                "Good Afternoon 👋",
-                style: TextStyle(
+              Text(
+
+                getGreeting(),
+
+                style: const TextStyle(
+
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
+
                 ),
+
               ),
 
               const SizedBox(height: 5),
@@ -82,7 +104,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 15),
 
               Row(
                 children: [
@@ -96,7 +118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
 
-                  const SizedBox(width: 15),
+                  const SizedBox(width: 10),
 
                   Expanded(
                     child: SummaryCard(
@@ -113,13 +135,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 35),
 
               const Text(
+
                 "Recent Expenses",
+
                 style: TextStyle(
+
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                ),
-              ),
 
+                ),
+
+              ),
               const SizedBox(height: 15),
 
               Expanded(
@@ -173,6 +199,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
       const BudgetScreen(),
 
+      const RecurringScreen(),
+
       const SettingsScreen(),
 
     ];
@@ -192,7 +220,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         backgroundColor: Colors.white,
 
         type: BottomNavigationBarType.fixed,
-
+        selectedFontSize: 10,
+        unselectedFontSize: 10,
         onTap: (index) {
 
           setState(() {
@@ -223,6 +252,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.account_balance_wallet),
             label: "Budget",
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.repeat),
+            label: "Recurring",
           ),
 
           BottomNavigationBarItem(

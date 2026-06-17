@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/expense_service.dart';
 import 'package:fl_chart/fl_chart.dart';
 
+import '../chart/chart_screen.dart';
 class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({super.key});
 
@@ -91,8 +92,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     return SafeArea(
 
+
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          5,
+        ),
 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,52 +170,94 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             const SizedBox(height: 10),
 
             Expanded(
-              child: ListView.builder(
 
-                itemCount: categorySummary.length,
+              child: Column(
 
-                itemBuilder: (context, index) {
+                children: [
 
-                  String category =
-                  categorySummary.keys.elementAt(index);
+                  Expanded(
 
-                  double amount =
-                  categorySummary[category].toDouble();
+                    child: ListView.builder(
 
-                  return Card(
+                      itemCount: categorySummary.length,
 
-                    child: ListTile(
+                      itemBuilder: (context, index) {
 
-                      leading: Icon(
-                        categoryIcons[category] ?? Icons.category,
-                        color: Colors.deepPurple,
-                      ),
+                        String category =
+                        categorySummary.keys.elementAt(index);
 
-                      title: Text(category),
+                        double amount =
+                        categorySummary[category].toDouble();
 
-                      trailing: Text(
-                        "₹${amount.toStringAsFixed(0)}",
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.deepPurple,
-                        ),
-                      ),
+                        return Card(
+
+                          child: ListTile(
+
+                            leading: Icon(
+                              categoryIcons[category] ?? Icons.category,
+                              color: Colors.deepPurple,
+                            ),
+
+                            title: Text(category),
+
+                            trailing: Text(
+                              "₹${amount.toStringAsFixed(0)}",
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.deepPurple,
+                              ),
+                            ),
+
+                          ),
+
+                        );
+
+                      },
+
                     ),
-                  );
-                },
+
+                  ),
+
+                  const SizedBox(height: 1),
+
+                  SizedBox(
+                    height: 50,
+                    width: double.infinity,
+
+                    child: ElevatedButton.icon(
+
+                      onPressed: () {
+
+                        Navigator.push(
+
+                          context,
+
+                          MaterialPageRoute(
+
+                            builder: (_) => const ChartScreen(),
+
+                          ),
+
+                        );
+
+                      },
+
+                      icon: const Icon(Icons.pie_chart),
+
+                      label: const Text(
+                        "View Spending Chart",
+                      ),
+
+                    ),
+
+                  ),
+
+                ],
+
               ),
+
             ),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  // Open Chart Screen later
-                },
-                icon: const Icon(Icons.pie_chart),
-                label: const Text("View Spending Chart"),
-              ),
-            ),
-            const SizedBox(height: 20),
+
           ],
         ),
       ),

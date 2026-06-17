@@ -1,5 +1,7 @@
 class BudgetUsage {
 
+  final String id;
+
   final String category;
   final double budgetAmount;
   final double spentAmount;
@@ -8,6 +10,8 @@ class BudgetUsage {
   final bool exceeded;
 
   BudgetUsage({
+
+    required this.id,
 
     required this.category,
     required this.budgetAmount,
@@ -22,6 +26,8 @@ class BudgetUsage {
       Map<String, dynamic> json) {
 
     return BudgetUsage(
+
+      id: json["id"],
 
       category: json["category"],
 

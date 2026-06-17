@@ -49,13 +49,13 @@ class _AddBudgetScreenState
         title: const Text("Add Budget"),
       ),
 
-      body: Padding(
+        body: SafeArea(
+          child: SingleChildScrollView(
 
-        padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(20),
 
-        child: Column(
-
-          children: [
+            child: Column(
+              children: [
 
             Autocomplete<String>(
 
@@ -180,19 +180,52 @@ class _AddBudgetScreenState
                     selectedCategory,
 
                     double.parse(
-                        amountController.text),
+                      amountController.text,
+                    ),
 
                     int.parse(
-                        monthController.text),
+                      monthController.text,
+                    ),
 
                     int.parse(
-                        yearController.text),
+                      yearController.text,
+                    ),
 
                   );
 
-                  if (success && mounted) {
+                  if (!mounted) return;
+
+                  if (success) {
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+
+                      const SnackBar(
+
+                        content: Text(
+                          "Budget created successfully",
+                        ),
+
+                      ),
+
+                    );
 
                     Navigator.pop(context, true);
+
+                  } else {
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+
+                      const SnackBar(
+
+                        content: Text(
+                          "Budget already exists for this category and month",
+                        ),
+
+                        backgroundColor: Colors.red,
+
+                      ),
+
+                    );
 
                   }
 
@@ -207,7 +240,7 @@ class _AddBudgetScreenState
             ),
 
           ],
-
+            ),
         ),
 
       ),

@@ -16,20 +16,84 @@ class ExpensesScreen extends StatefulWidget {
 class _ExpensesScreenState extends State<ExpensesScreen> {
 
   final ExpenseService expenseService = ExpenseService();
+  String selectedSort = "Latest";
+  final sortOptions = [
 
+    "Latest",
+    "Oldest",
+    "Highest Amount",
+    "Lowest Amount",
+
+  ];
   List<Expense> expenses = [];
 
+  List<Expense> get filteredExpenses {
+
+    List<Expense> filtered = expenses.where((expense) {
+
+      bool matchesSearch = expense.title
+          .toLowerCase()
+          .contains(searchText.toLowerCase());
+
+      bool matchesCategory =
+
+          selectedCategory == "All"
+
+              ||
+
+              expense.category == selectedCategory;
+
+      return matchesSearch && matchesCategory;
+
+    }).toList();
+    if (selectedSort == "Highest Amount") {
+
+      filtered.sort(
+            (a, b) => b.amount.compareTo(a.amount),
+      );
+
+    }
+
+    else if (selectedSort == "Lowest Amount") {
+
+      filtered.sort(
+            (a, b) => a.amount.compareTo(b.amount),
+      );
+
+    }
+    return filtered;
+
+  }
   final TextEditingController searchController =
   TextEditingController();
 
   final ScrollController scrollController =
   ScrollController();
 
+
+  String searchText = "";
+
   int currentPage = 0;
 
   bool isLoadingMore = false;
 
-  bool hasMore = true;
+  bool hasMore = false;
+  String selectedCategory = "All";
+  List<String> get categories {
+
+    return [
+
+      "All",
+
+      ...expenses
+          .map((expense) => expense.category)
+          .toSet()
+          .toList(),
+
+    ];
+
+
+  }
 
   final Map<String, IconData> categoryIcons = {
 
@@ -50,22 +114,22 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     loadExpenses();
 
-    scrollController.addListener(() {
+   // scrollController.addListener(() {
 
-      if (
+    //  if (
 
-      scrollController.position.pixels >=
-          scrollController.position.maxScrollExtent - 200 &&
+   //   scrollController.position.pixels >=
+    //      scrollController.position.maxScrollExtent - 200 &&
 
-          !isLoadingMore &&
+    //      !isLoadingMore &&
 
-          hasMore) {
+    //      hasMore) {
 
-        loadMoreExpenses();
+    //    loadMoreExpenses();
 
-      }
+   //   }
 
-    });
+  //  });
 
   }
 
@@ -77,11 +141,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     List<Expense> data =
     await expenseService.getExpenses(
-
       page: 0,
-
-      size: 20,
-
+      size: 1000,
     );
 
     setState(() {
@@ -121,7 +182,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     }
 
-    isLoadingMore = false;
+    setState(() {
+      isLoadingMore = false;
+    });
 
   }
 
@@ -160,40 +223,190 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
               padding: const EdgeInsets.all(16),
 
-              child: TextField(
 
-                controller: searchController,
+            ),
+            TextField(
 
-                onChanged: (value) {
+              controller: searchController,
 
-                  searchExpenses(value);
+              decoration: InputDecoration(
 
-                },
+                hintText: "Search expenses...",
 
-                decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
 
-                  prefixIcon: const Icon(Icons.search),
+                suffixIcon: IconButton(
 
-                  hintText: "Search expenses...",
+                  icon: const Icon(Icons.sort),
 
-                  filled: true,
+                  onPressed: () {
 
-                  fillColor: Colors.white,
+                    showModalBottomSheet(
 
-                  border: OutlineInputBorder(
+                      context: context,
 
-                    borderRadius: BorderRadius.circular(20),
+                      builder: (_) {
 
-                    borderSide: BorderSide.none,
+                        return Column(
 
-                  ),
+                          mainAxisSize: MainAxisSize.min,
+
+                          children: [
+
+                            ListTile(
+
+                              title: const Text("Latest"),
+
+                              onTap: () {
+
+                                setState(() {
+
+                                  selectedSort = "Latest";
+
+                                });
+
+                                Navigator.pop(context);
+
+                              },
+
+                            ),
+
+                            ListTile(
+
+                              title: const Text("Oldest"),
+
+                              onTap: () {
+
+                                setState(() {
+
+                                  selectedSort = "Oldest";
+
+                                });
+
+                                Navigator.pop(context);
+
+                              },
+
+                            ),
+
+                            ListTile(
+
+                              title: const Text("Highest Amount"),
+
+                              onTap: () {
+
+                                setState(() {
+
+                                  selectedSort = "Highest Amount";
+
+                                });
+
+                                Navigator.pop(context);
+
+                              },
+
+                            ),
+
+                            ListTile(
+
+                              title: const Text("Lowest Amount"),
+
+                              onTap: () {
+
+                                setState(() {
+
+                                  selectedSort = "Lowest Amount";
+
+                                });
+
+                                Navigator.pop(context);
+
+                              },
+
+                            ),
+
+                          ],
+
+                        );
+
+                      },
+
+                    );
+
+                  },
 
                 ),
+
+                border: const OutlineInputBorder(),
+
+              ),
+
+            ),
+            const SizedBox(height: 10),
+            Padding(
+
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+              ),
+
+              child: Wrap(
+
+                spacing: 10,
+                runSpacing: 10,
+
+                children: categories.map((category) {
+
+                  bool isSelected =
+                      selectedCategory == category;
+
+                  return ChoiceChip(
+
+                    label: Text(category),
+
+                    selected: isSelected,
+
+                    selectedColor:
+                    Colors.deepPurple.shade100,
+
+                    labelStyle: TextStyle(
+
+                      color: isSelected
+
+                          ? Colors.deepPurple
+
+                          : Colors.black,
+
+                      fontWeight: FontWeight.w600,
+
+                    ),
+
+                    onSelected: (value) {
+
+                      setState(() {
+
+                        selectedCategory = category;
+
+                      });
+
+                    },
+
+                  );
+
+                }).toList(),
 
               ),
 
             ),
 
+            Padding(
+
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+              ),
+
+
+
+            ),
             Expanded(
 
               child: expenses.isEmpty
@@ -212,33 +425,15 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
                   : ListView.builder(
 
-                controller: scrollController,
 
-                itemCount: expenses.length +
 
-                    (hasMore ? 1 : 0),
+                itemCount: filteredExpenses.length,
+
 
                 itemBuilder: (context, index) {
 
-                  if (index == expenses.length) {
 
-                    return const Padding(
-
-                      padding: EdgeInsets.all(20),
-
-                      child: Center(
-
-                        child:
-
-                        CircularProgressIndicator(),
-
-                      ),
-
-                    );
-
-                  }
-
-                  Expense expense = expenses[index];
+                  Expense expense = filteredExpenses[index];
 
                   return GestureDetector(
 

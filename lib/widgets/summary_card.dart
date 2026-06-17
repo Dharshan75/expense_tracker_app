@@ -20,7 +20,7 @@ class SummaryCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
 
         child: Column(
 
@@ -29,7 +29,7 @@ class SummaryCard extends StatelessWidget {
           children: [
 
             CircleAvatar(
-              radius: 24,
+              radius: 20,
               backgroundColor: Colors.deepPurple.shade100,
               child: Icon(
                 icon,
@@ -37,7 +37,7 @@ class SummaryCard extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
 
             Text(
               title,
@@ -47,12 +47,12 @@ class SummaryCard extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
 
             Text(
               value,
               style: const TextStyle(
-                fontSize: 26,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
             ),

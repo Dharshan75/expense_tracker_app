@@ -5,7 +5,7 @@ import '../models/expense.dart';
 
 class ExpenseService {
 
-  final String baseUrl = "http://10.0.2.2:8080/api/expenses";
+  final String baseUrl = "http://192.168.0.100:8080/api/expenses";
   Future<bool> addExpense(
       String title,
       double amount,
@@ -35,8 +35,10 @@ class ExpenseService {
       }),
 
     );
-
-    return response.statusCode == 200;
+    print(response.statusCode);
+    print(response.body);
+    return response.statusCode == 200 ||
+        response.statusCode == 201;
 
   }
 

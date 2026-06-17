@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../models/budget_usage.dart';
 import '../../services/budget_service.dart';
 import 'add_budget_screen.dart';
+import '../../models/budget_alert.dart';
+import 'edit_budget_screen.dart';
 
 class BudgetScreen extends StatefulWidget {
   const BudgetScreen({super.key});
@@ -15,7 +17,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
   final BudgetService budgetService = BudgetService();
 
   List<BudgetUsage> budgets = [];
-
+  List<BudgetAlert> alerts = [];
   @override
   void initState() {
     super.initState();
@@ -24,12 +26,17 @@ class _BudgetScreenState extends State<BudgetScreen> {
 
   Future<void> loadBudgets() async {
 
-    List<BudgetUsage> data =
+    List<BudgetUsage> budgetData =
     await budgetService.getBudgetUsage();
+
+    List<BudgetAlert> alertData =
+    await budgetService.getBudgetAlerts();
 
     setState(() {
 
-      budgets = data;
+      budgets = budgetData;
+
+      alerts = alertData;
 
     });
 
@@ -54,114 +61,304 @@ class _BudgetScreenState extends State<BudgetScreen> {
 
     return Scaffold(
 
-      body: budgets.isEmpty
+        body: SafeArea(
 
-          ? const Center(
-        child: Text(
-          "No budgets found",
-          style: TextStyle(fontSize: 20),
+          child: Column(
+        children: [
+
+          if (alerts.isNotEmpty)
+
+          Padding(
+
+        padding: const EdgeInsets.only(
+        top: 10,
+          left: 12,
+          right: 12,
         ),
-      )
 
-          : ListView.builder(
+      child: SizedBox(
 
-        itemCount: budgets.length,
+        height: 90,
 
-        itemBuilder: (context, index) {
+              child: ListView(
 
-          BudgetUsage budget = budgets[index];
+                padding: const EdgeInsets.all(12),
 
-          return Card(
+                children: alerts.map((alert) {
 
-            margin: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
+                  return Card(
 
-            child: Padding(
+                    color: alert.exceeded
+                        ? Colors.red.shade100
+                        : Colors.orange.shade100,
 
-              padding: const EdgeInsets.all(16),
+                    child: ListTile(
 
-              child: Column(
+                      leading: Icon(
 
-                crossAxisAlignment: CrossAxisAlignment.start,
+                        alert.exceeded
+                            ? Icons.warning
+                            : Icons.notifications,
 
-                children: [
-
-                  Row(
-
-                    mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
-
-                    children: [
-
-                      Text(
-
-                        budget.category,
-
-                        style: const TextStyle(
-
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-
-                        ),
+                        color: alert.exceeded
+                            ? Colors.red
+                            : Colors.orange,
 
                       ),
 
-                      Text(
+                      title: Text(
 
-                        "₹${budget.spentAmount.toStringAsFixed(0)} / ₹${budget.budgetAmount.toStringAsFixed(0)}",
-
-                        style: const TextStyle(
-
-                          fontWeight: FontWeight.bold,
-
-                        ),
+                        "${alert.category} ${alert.message} "
+                            "(${alert.percentageUsed.toStringAsFixed(0)}%)",
 
                       ),
 
-                    ],
-
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  LinearProgressIndicator(
-
-                    value: budget.percentageUsed / 100,
-
-                    color: getColor(
-                      budget.percentageUsed,
                     ),
 
-                    minHeight: 10,
+                  );
 
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  Text(
-
-                    "${budget.percentageUsed.toStringAsFixed(1)}% used",
-
-                    style: TextStyle(
-                      color: getColor(
-                        budget.percentageUsed,
-                      ),
-                    ),
-
-                  ),
-
-                ],
+                }).toList(),
 
               ),
 
             ),
+          ),
+          Expanded(
 
-          );
+            child: budgets.isEmpty
 
-        },
+                ? const Center(
 
+              child: Text(
+
+                "No budgets found",
+
+                style: TextStyle(fontSize: 20),
+
+              ),
+
+            )
+
+                : ListView.builder(
+
+              itemCount: budgets.length,
+
+              itemBuilder: (context, index) {
+
+                BudgetUsage budget = budgets[index];
+
+                return GestureDetector(
+
+                  onLongPress: () {
+
+                    showModalBottomSheet(
+
+                      context: context,
+
+                      builder: (_) {
+
+                        return Column(
+
+                          mainAxisSize: MainAxisSize.min,
+
+                          children: [
+
+                            ListTile(
+
+                              leading: const Icon(Icons.edit),
+
+                              title: const Text("Edit Budget"),
+
+                              onTap: () {
+
+                                Navigator.pop(context);
+
+                                Navigator.push(
+
+                                  this.context,
+
+                                  MaterialPageRoute(
+
+                                    builder: (_) =>
+
+                                        EditBudgetScreen(
+
+                                          budget: budget,
+
+                                        ),
+
+                                  ),
+
+                                ).then((value) {
+
+                                  if (value == true) {
+
+                                    loadBudgets();
+
+                                  }
+
+                                });
+
+                              },
+
+                            ),
+
+                            ListTile(
+
+                              leading: const Icon(
+
+                                Icons.delete,
+
+                                color: Colors.red,
+
+                              ),
+
+                              title: const Text(
+
+                                "Delete Budget",
+
+                                style: TextStyle(
+
+                                  color: Colors.red,
+
+                                ),
+
+                              ),
+
+                              onTap: () async {
+
+                                Navigator.pop(context);
+
+                                bool success =
+                                await budgetService.deleteBudget(
+                                  budget.id,
+                                );
+
+                                if (success) {
+
+                                  loadBudgets();
+
+                                }
+
+                              },
+
+                            ),
+
+                          ],
+
+                        );
+
+                      },
+
+                    );
+
+                  },
+
+                  child: Card(
+
+                    margin: const EdgeInsets.symmetric(
+
+                      horizontal: 16,
+                      vertical: 8,
+
+                    ),
+
+                    child: Padding(
+
+                      padding: const EdgeInsets.all(16),
+
+                      child: Column(
+
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
+
+                        children: [
+
+                          Row(
+
+                            mainAxisAlignment:
+                            MainAxisAlignment.spaceBetween,
+
+                            children: [
+
+                              Text(
+
+                                budget.category,
+
+                                style: const TextStyle(
+
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+
+                                ),
+
+                              ),
+
+                              Text(
+
+                                "₹${budget.spentAmount.toStringAsFixed(0)} / ₹${budget.budgetAmount.toStringAsFixed(0)}",
+
+                                style: const TextStyle(
+
+                                  fontWeight: FontWeight.bold,
+
+                                ),
+
+                              ),
+
+                            ],
+
+                          ),
+
+                          const SizedBox(height: 15),
+
+                          LinearProgressIndicator(
+
+                            value:
+                            budget.percentageUsed / 100,
+
+                            color: getColor(
+                              budget.percentageUsed,
+                            ),
+
+                            minHeight: 10,
+
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          Text(
+
+                            "${budget.percentageUsed.toStringAsFixed(1)}% used",
+
+                            style: TextStyle(
+
+                              color: getColor(
+                                budget.percentageUsed,
+                              ),
+
+                            ),
+
+                          ),
+
+                        ],
+
+                      ),
+
+                    ),
+
+                  ),
+
+                );
+
+              },
+
+            ),
+
+          ),
+        ],
+
+          ),
       ),
 
       floatingActionButton: FloatingActionButton(
@@ -193,7 +390,6 @@ class _BudgetScreenState extends State<BudgetScreen> {
         child: const Icon(Icons.add),
 
       ),
-
     );
 
   }

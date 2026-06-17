@@ -27,11 +27,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       appBar: AppBar(
         title: const Text("UXIFY"),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
 
             const Text(
               "Create Account",
@@ -118,6 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           ],
         ),
+          ),
       ),
     );
   }
